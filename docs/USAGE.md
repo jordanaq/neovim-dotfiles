@@ -159,6 +159,27 @@ This changes presentation only: \`marksman\` still handles Markdown language
 features, and \`:Format\` still formats files using Prettier when available.
 The filetype settings live in \`default.nix\`.
 
+### Discord Rich Presence (cord.nvim)
+
+Cord shows Neovim activity in the running Discord desktop client, with
+Catppuccin dark language/file icons as the large image and the Neovim icon
+as the small image. Presence is enabled by default in the full profile, and
+omitted in the minimal profile unless explicitly enabled with
+`dotfiles.neovim.cord.enable = true;`. Set the option to `false` to disable it.
+
+| Command | Action |
+| --- | --- |
+| `:Cord status` | Inspect the Discord connection. |
+| `:Cord enable` | Show presence. |
+| `:Cord disable` | Hide presence. |
+| `:Cord toggle` | Toggle presence. |
+| `:Cord presence suppress` | Suppress presence for the current session. |
+
+Discord must be running and activity sharing must be enabled. Cord may show
+file and workspace names by default; hide presence before editing sensitive
+files. The matching Rust server is supplied by nixpkgs; update through Nix,
+not through Cord’s server downloader. Theme settings live in `default.nix`.
+
 ### Hermes Agent (Agentic.nvim / ACP)
 
 **Open Hermes chat:** in Normal mode, press `<leader>ht` (**Space**, then **h**,
@@ -285,6 +306,7 @@ Every plugin below is declared in [`default.nix`](../default.nix). Plugin setup 
 | Plugin | Primary role | How this config uses it |
 | --- | --- | --- |
 | **catppuccin-nvim** | Colorscheme | Catppuccin **Macchiato**. |
+| **cord.nvim** | Discord Rich Presence | Catppuccin dark file icons; full profile by default. |
 | **blink.cmp** | Completion | LSP/path/snippet/buffer completions; Enter-to-accept. |
 | **lazydev.nvim** | Lua development | Lua library awareness as a high-priority Blink source. |
 | **nvim-lspconfig** | Language-server configurations | Native `vim.lsp.config`/`vim.lsp.enable`; see LSP section. |
@@ -381,6 +403,7 @@ Set `dotfiles.neovim.minimal = true` in the importing Home Manager/NixOS configu
 | Python and Ruby Neovim providers | Enabled | Disabled |
 | Snacks, Blink, Mini, Git, Trouble, Flash, Conform, etc. | Included | Included |
 | Hermes Agentic integration | Enabled by default | Disabled by default; explicitly opt in |
+| Discord Rich Presence | Enabled by default | Disabled by default; explicitly opt in |
 | OpenCode integration | Conditional on `programs.opencode.enable` | Same condition |
 
 The minimal profile is useful for small/headless machines where keeping only basic language tooling is preferable. Note that `programs.opencode.enable` is **independent** of the minimal switch.

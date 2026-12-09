@@ -5,6 +5,7 @@ let
   minimal = config.dotfiles.neovim.minimal;
   opencodeEnabled = config.programs.opencode.enable or false;
   agenticEnabled = config.dotfiles.neovim.agentic.enable;
+  cordEnabled = config.dotfiles.neovim.cord.enable;
   essentialServers = [ "bashls" "lua_ls" "marksman" "nil_ls" ];
 
   # The packaged 1.0.2 release uses the V1 API; upstream main supports OpenCode 2.
@@ -165,6 +166,19 @@ let
     };
 
     colorscheme = "catppuccin-macchiato";
+
+    cord = {
+      display = {
+        theme = "catppuccin";
+        flavor = "dark";
+        swap_icons = false;
+      };
+      advanced = {
+        # nixpkgs bundles the matching Rust server and patches its lookup path.
+        server.update = "none";
+        discord.reconnect.enabled = true;
+      };
+    };
     lspServers = map (server: removeAttrs server [ "package" ]) lspServers;
     ltexExtra = {
       init_check = false;
@@ -291,6 +305,12 @@ in
     description = "Enable the Hermes ACP chat interface in Neovim (on by default outside minimal mode).";
   };
 
+  options.dotfiles.neovim.cord.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = !minimal;
+    description = "Enable Discord Rich Presence in Neovim (on by default outside minimal mode).";
+  };
+
   config = {
     xdg.configFile."nvim/dotfiles-settings.json".text = builtins.toJSON settings;
     xdg.configFile."nvim/lua/dotfiles/settings.lua".source = ./assets/nvim/lua/dotfiles/settings.lua;
@@ -381,7 +401,11 @@ in
           config = readLua ./assets/nvim/plugin/format.lua;
         }
 
-      ] ++ lib.optional (!minimal) ltex_extra-nvim ++ lib.optional opencodeEnabled {
+      ] ++ lib.optional cordEnabled {
+        plugin = cord-nvim;
+        type = "lua";
+        config = readLua ./assets/nvim/plugin/cord.lua;
+      } ++ lib.optional (!minimal) ltex_extra-nvim ++ lib.optional opencodeEnabled {
         plugin = opencodePlugin;
         type = "lua";
         config = readLua ./assets/nvim/plugin/opencode.lua;
