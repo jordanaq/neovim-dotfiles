@@ -1,11 +1,21 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   readLua = builtins.readFile;
   minimal = config.dotfiles.neovim.minimal;
   opencodeEnabled = config.programs.opencode.enable or false;
   agenticEnabled = config.dotfiles.neovim.agentic.enable;
-  essentialServers = [ "bashls" "lua_ls" "marksman" "nil_ls" ];
+  essentialServers = [
+    "bashls"
+    "lua_ls"
+    "marksman"
+    "nil_ls"
+  ];
 
   # The packaged 1.0.2 release uses the V1 API; upstream main supports OpenCode 2.
   opencodePlugin = pkgs.vimPlugins.opencode-nvim.overrideAttrs {
@@ -29,20 +39,34 @@ let
     };
   };
 
-  latexFiletypes = [ "bib" "context" "plaintex" "tex" ];
+  latexFiletypes = [
+    "bib"
+    "context"
+    "plaintex"
+    "tex"
+  ];
   englishLtex = {
     checkFrequency = "save";
     language = "en-US";
   };
 
   # A server must be listed here for Neovim to enable it.
-  lspServers = lib.filter
-    (server: !minimal || lib.elem server.name essentialServers)
-    availableServers;
+  lspServers = lib.filter (
+    server: !minimal || lib.elem server.name essentialServers
+  ) availableServers;
   availableServers = with pkgs; [
-    { name = "bashls"; package = bash-language-server; }
-    { name = "clangd"; package = clang-tools; }
-    { name = "cssls"; package = vscode-langservers-extracted; }
+    {
+      name = "bashls";
+      package = bash-language-server;
+    }
+    {
+      name = "clangd";
+      package = clang-tools;
+    }
+    {
+      name = "cssls";
+      package = vscode-langservers-extracted;
+    }
     # The Elixir language module supplies elixir-ls on PATH.
     { name = "elixirls"; }
     {
@@ -50,9 +74,18 @@ let
       package = vscode-langservers-extracted;
       settings.workingDirectory.mode = "auto";
     }
-    { name = "html"; package = vscode-langservers-extracted; }
-    { name = "jsonls"; package = vscode-langservers-extracted; }
-    { name = "lua_ls"; package = lua-language-server; }
+    {
+      name = "html";
+      package = vscode-langservers-extracted;
+    }
+    {
+      name = "jsonls";
+      package = vscode-langservers-extracted;
+    }
+    {
+      name = "lua_ls";
+      package = lua-language-server;
+    }
     {
       # ltex_extra recognizes both ltex and ltex_plus for dictionary commands.
       name = "ltex";
@@ -84,22 +117,46 @@ let
         languageToolHttpServerUri = "https://tsiru-cloud.tail892cfb.ts.net:8091";
       };
     }
-    { name = "hls"; package = haskell-language-server; }
+    {
+      name = "hls";
+      package = haskell-language-server;
+    }
     # SymbolServer 8.0.1 fails to precompile on Julia 1.13.3.
     # Re-enable with julia_112 or once the default Julia build works.
     # { name = "julials"; package = julia_112.withPackages [ "LanguageServer" "StaticLint" "SymbolServer" ]; }
-    { name = "marksman"; package = marksman; }
+    {
+      name = "marksman";
+      package = marksman;
+    }
     {
       name = "millet";
       package = millet;
       cmd = [ "millet-ls" ];
     }
-    { name = "nil_ls"; package = nil; }
-    { name = "pyright"; package = pyright; }
-    { name = "rust_analyzer"; package = rust-analyzer; }
-    { name = "svelte"; package = svelte-language-server; }
-    { name = "taplo"; package = taplo; }
-    { name = "ts_ls"; package = typescript-language-server; }
+    {
+      name = "nil_ls";
+      package = nil;
+    }
+    {
+      name = "pyright";
+      package = pyright;
+    }
+    {
+      name = "rust_analyzer";
+      package = rust-analyzer;
+    }
+    {
+      name = "svelte";
+      package = svelte-language-server;
+    }
+    {
+      name = "taplo";
+      package = taplo;
+    }
+    {
+      name = "ts_ls";
+      package = typescript-language-server;
+    }
     {
       name = "vale_ls";
       package = vale-ls;
@@ -107,16 +164,49 @@ let
       workspace_required = true;
       project_config = ".vale.ini";
     }
-    { name = "yamlls"; package = yaml-language-server; }
+    {
+      name = "yamlls";
+      package = yaml-language-server;
+    }
   ];
 
   settings = {
+    cord = {
+      display = {
+        theme = "catppuccin";
+        flavor = "dark";
+        swap_icons = false;
+      };
+
+      advanced = {
+        server.update = "none";
+        discord.reconnect.enabled = true;
+      };
+
+      assets = let
+        hermes = {
+          name = "Hermes Agent";
+          icon = "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/apps/desktop/assets/icon.png";
+          tooltip = "Hermes Agent";
+          text = "Meowing at Hermes";
+        };
+
+      in {
+        AgenticChat = hermes;
+        AgenticInput = hermes;
+        AgenticCode = hermes;
+        AgenticFiles = hermes;
+        AgenticDiagnostics = hermes;
+      };
+    };
+
     editor = {
       globals = {
         mapleader = " ";
         maplocalleader = " ";
         vimtex_view_method = "zathura";
       };
+
       options = {
         clipboard = "unnamedplus";
         number = true;
@@ -142,6 +232,7 @@ let
         breakindent = true;
         confirm = true;
       };
+
       filetypes.extension = {
         cabal = "cabal";
         fun = "sml";
@@ -153,14 +244,19 @@ let
         svelte = "svelte";
         toml = "toml";
       };
+
       cIndent = {
-        filetypes = [ "c" "cpp" ];
+        filetypes = [
+          "c"
+          "cpp"
+        ];
         options = {
           tabstop = 4;
           shiftwidth = 4;
           expandtab = true;
         };
       };
+
       yankHighlight.timeout = 300;
     };
 
@@ -173,7 +269,10 @@ let
     };
 
     # Inline Markdown rendering for ordinary files and the Hermes chat sidebar.
-    renderMarkdown.file_types = [ "markdown" "AgenticChat" ];
+    renderMarkdown.file_types = [
+      "markdown"
+      "AgenticChat"
+    ];
 
     # The ACP provider, layout, and editor mappings are defined in Nix.
     # assets/nvim/plugin/agentic.lua only translates this data into Neovim API calls.
@@ -190,12 +289,48 @@ let
       };
     };
     agenticMappings = [
-      { lhs = "<leader>ht"; modes = [ "n" "x" ]; action = "toggle"; desc = "Toggle Hermes chat"; }
-      { lhs = "<leader>ha"; modes = [ "n" "x" ]; action = "add_selection_or_file_to_context"; desc = "Add file/selection to Hermes"; }
-      { lhs = "<leader>hn"; modes = [ "n" ]; action = "new_session"; desc = "New Hermes session"; }
-      { lhs = "<leader>hr"; modes = [ "n" ]; action = "restore_session"; desc = "Restore Hermes session"; }
-      { lhs = "<leader>hd"; modes = [ "n" ]; action = "add_current_line_diagnostics"; desc = "Send line diagnostics to Hermes"; }
-      { lhs = "<leader>hD"; modes = [ "n" ]; action = "add_buffer_diagnostics"; desc = "Send buffer diagnostics to Hermes"; }
+      {
+        lhs = "<leader>ht";
+        modes = [
+          "n"
+          "x"
+        ];
+        action = "toggle";
+        desc = "Toggle Hermes chat";
+      }
+      {
+        lhs = "<leader>ha";
+        modes = [
+          "n"
+          "x"
+        ];
+        action = "add_selection_or_file_to_context";
+        desc = "Add file/selection to Hermes";
+      }
+      {
+        lhs = "<leader>hn";
+        modes = [ "n" ];
+        action = "new_session";
+        desc = "New Hermes session";
+      }
+      {
+        lhs = "<leader>hr";
+        modes = [ "n" ];
+        action = "restore_session";
+        desc = "Restore Hermes session";
+      }
+      {
+        lhs = "<leader>hd";
+        modes = [ "n" ];
+        action = "add_current_line_diagnostics";
+        desc = "Send line diagnostics to Hermes";
+      }
+      {
+        lhs = "<leader>hD";
+        modes = [ "n" ];
+        action = "add_buffer_diagnostics";
+        desc = "Send buffer diagnostics to Hermes";
+      }
     ];
     whichKeyGroups = {
       f = "Find";
@@ -204,20 +339,39 @@ let
       q = "Sessions";
       u = "UI toggles";
       x = "Diagnostics";
-    } // lib.optionalAttrs agenticEnabled { h = "Hermes"; };
+    }
+    // lib.optionalAttrs agenticEnabled { h = "Hermes"; };
 
     blink = {
       keymap = {
         preset = "enter";
-        "<C-n>" = [ "select_next" "fallback" ];
-        "<C-p>" = [ "select_prev" "fallback" ];
-        "<Tab>" = [ "snippet_forward" "fallback" ];
-        "<S-Tab>" = [ "snippet_backward" "fallback" ];
+        "<C-n>" = [
+          "select_next"
+          "fallback"
+        ];
+        "<C-p>" = [
+          "select_prev"
+          "fallback"
+        ];
+        "<Tab>" = [
+          "snippet_forward"
+          "fallback"
+        ];
+        "<S-Tab>" = [
+          "snippet_backward"
+          "fallback"
+        ];
       };
       completion.documentation.auto_show = true;
       snippets.preset = "default";
       sources = {
-        default = [ "lazydev" "lsp" "path" "snippets" "buffer" ];
+        default = [
+          "lazydev"
+          "lsp"
+          "path"
+          "snippets"
+          "buffer"
+        ];
         providers.lazydev = {
           name = "LazyDev";
           module = "lazydev.integrations.blink";
@@ -226,11 +380,27 @@ let
       };
     };
 
-    mini.modules = [ "icons" "ai" "surround" "comment" "tabline" "statusline" ];
+    mini.modules = [
+      "icons"
+      "ai"
+      "surround"
+      "comment"
+      "tabline"
+      "statusline"
+    ];
     mini.textobjects = {
-      F = { a = "@function.outer"; i = "@function.inner"; };
-      C = { a = "@class.outer"; i = "@class.inner"; };
-      P = { a = "@parameter.outer"; i = "@parameter.inner"; };
+      F = {
+        a = "@function.outer";
+        i = "@function.inner";
+      };
+      C = {
+        a = "@class.outer";
+        i = "@class.inner";
+      };
+      P = {
+        a = "@parameter.outer";
+        i = "@parameter.inner";
+      };
     };
 
     snacks = {
@@ -282,8 +452,7 @@ let
   };
 in
 {
-  options.dotfiles.neovim.minimal = lib.mkEnableOption
-    "an essential set of language servers and formatters for headless hosts";
+  options.dotfiles.neovim.minimal = lib.mkEnableOption "an essential set of language servers and formatters for headless hosts";
 
   options.dotfiles.neovim.agentic.enable = lib.mkOption {
     type = lib.types.bool;
@@ -308,130 +477,159 @@ in
       vimAlias = true;
       vimdiffAlias = true;
 
-      extraPackages = (with pkgs; [
-        # Editor tools
-        curl
-        file
-        ripgrep
+      extraPackages =
+        (with pkgs; [
+          # Editor tools
+          curl
+          file
+          ripgrep
 
-        # CLI formatters used by conform.nvim (opt-in with :Format).
-        nixfmt
-        stylua
-        shfmt
-      ]) ++ lib.optionals (!minimal) (with pkgs; [
-        ruff
-        fourmolu
-        prettier
-        rustfmt
-        beamPackages.elixir
-      ]) ++ lib.unique (lib.catAttrs "package" lspServers);
+          # CLI formatters used by conform.nvim (opt-in with :Format).
+          nixfmt
+          stylua
+          shfmt
+        ])
+        ++ lib.optionals (!minimal) (
+          with pkgs;
+          [
+            ruff
+            fourmolu
+            prettier
+            rustfmt
+            beamPackages.elixir
+          ]
+        )
+        ++ lib.unique (lib.catAttrs "package" lspServers);
 
       # Nix manages all plugins; pinned upstream revisions supplement nixpkgs.
-      plugins = with pkgs.vimPlugins; [
-        catppuccin-nvim
+      plugins =
+        with pkgs.vimPlugins;
+        [
+          catppuccin-nvim
 
-        # Modern LSP completion; native vim.snippet removes the LuaSnip dependency.
-        {
-          plugin = blink-cmp;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/blink.lua;
-        }
-        {
-          plugin = lazydev-nvim;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/lazydev.lua;
-        }
-        {
-          plugin = nvim-lspconfig;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/lsp.lua;
-        }
-        # Mini replaces Comment.nvim, Bufferline, Lualine and devicons, while
-        # also adding surround and richer text objects.
-        {
-          plugin = mini-nvim;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/mini.lua;
-        }
-        # Snacks replaces Telescope/FZF and Neo-tree with one picker/explorer.
-        {
-          plugin = snacks-nvim;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/snacks.lua;
-        }
+          # Modern LSP completion; native vim.snippet removes the LuaSnip dependency.
+          {
+            plugin = blink-cmp;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/blink.lua;
+          }
+          {
+            plugin = lazydev-nvim;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/lazydev.lua;
+          }
+          {
+            plugin = nvim-lspconfig;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/lsp.lua;
+          }
+          # Mini replaces Comment.nvim, Bufferline, Lualine and devicons, while
+          # also adding surround and richer text objects.
+          {
+            plugin = mini-nvim;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/mini.lua;
+          }
+          # Snacks replaces Telescope/FZF and Neo-tree with one picker/explorer.
+          {
+            plugin = snacks-nvim;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/snacks.lua;
+          }
 
-        {
-          plugin = gitsigns-nvim;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/git.lua;
-        }
-        {
-          plugin = trouble-nvim;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/trouble.lua;
-        }
-        {
-          plugin = flash-nvim;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/flash.lua;
-        }
-        {
-          plugin = conform-nvim;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/format.lua;
-        }
+          {
+            plugin = gitsigns-nvim;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/git.lua;
+          }
+          {
+            plugin = trouble-nvim;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/trouble.lua;
+          }
+          {
+            plugin = flash-nvim;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/flash.lua;
+          }
+          {
+            plugin = conform-nvim;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/format.lua;
+          }
 
-      ] ++ lib.optional (!minimal) ltex_extra-nvim ++ lib.optional opencodeEnabled {
-        plugin = opencodePlugin;
-        type = "lua";
-        config = readLua ./assets/nvim/plugin/opencode.lua;
-      } ++ lib.optional agenticEnabled {
-        plugin = agenticPlugin;
-        type = "lua";
-        config = readLua ./assets/nvim/plugin/agentic.lua;
-      } ++ [
-        {
-          plugin = noice-nvim;
+        ]
+        ++ lib.optional (!minimal) {
+          plugin = cord-nvim;
           type = "lua";
-          config = readLua ./assets/nvim/plugin/noice.lua;
+          config = readLua ./assets/nvim/plugin/cord.lua;
         }
+        ++ lib.optional (!minimal) ltex_extra-nvim
+        ++ lib.optional opencodeEnabled {
+          plugin = opencodePlugin;
+          type = "lua";
+          config = readLua ./assets/nvim/plugin/opencode.lua;
+        }
+        ++ lib.optional agenticEnabled {
+          plugin = agenticPlugin;
+          type = "lua";
+          config = readLua ./assets/nvim/plugin/agentic.lua;
+        }
+        ++ [
+          {
+            plugin = noice-nvim;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/noice.lua;
+          }
 
-        {
-          plugin = persistence-nvim;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/persistence.lua;
-        }
+          {
+            plugin = persistence-nvim;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/persistence.lua;
+          }
 
-        # Minimal hosts only need parsers for the essential language set.
-        {
-          plugin = if minimal then nvim-treesitter.withPlugins (parsers: with parsers; [
-            bash lua markdown markdown_inline nix
-          ]) else nvim-treesitter.withAllGrammars;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/treesitter.lua;
-        }
-        # Query files for mini.ai. Keep the mappings and selection logic in Mini.
-        nvim-treesitter-textobjects
-        # Syntax-aware folding with indentation fallback.
-        promise-async
-        {
-          plugin = nvim-ufo;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/ufo.lua;
-        }
-        {
-          plugin = render-markdown-nvim;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/render-markdown.lua;
-        }
-        vim-nix
-      ] ++ lib.optional (!minimal) vimtex ++ [
-        {
-          plugin = which-key-nvim;
-          type = "lua";
-          config = readLua ./assets/nvim/plugin/which-key.lua;
-        }
-      ];
+          # Minimal hosts only need parsers for the essential language set.
+          {
+            plugin =
+              if minimal then
+                nvim-treesitter.withPlugins (
+                  parsers: with parsers; [
+                    bash
+                    lua
+                    markdown
+                    markdown_inline
+                    nix
+                  ]
+                )
+              else
+                nvim-treesitter.withAllGrammars;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/treesitter.lua;
+          }
+          # Query files for mini.ai. Keep the mappings and selection logic in Mini.
+          nvim-treesitter-textobjects
+          # Syntax-aware folding with indentation fallback.
+          promise-async
+          {
+            plugin = nvim-ufo;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/ufo.lua;
+          }
+          {
+            plugin = render-markdown-nvim;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/render-markdown.lua;
+          }
+          vim-nix
+        ]
+        ++ lib.optional (!minimal) vimtex
+        ++ [
+          {
+            plugin = which-key-nvim;
+            type = "lua";
+            config = readLua ./assets/nvim/plugin/which-key.lua;
+          }
+        ];
 
       initLua = readLua ./assets/nvim/init.lua;
     };
