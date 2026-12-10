@@ -159,6 +159,23 @@ This changes presentation only: \`marksman\` still handles Markdown language
 features, and \`:Format\` still formats files using Prettier when available.
 The filetype settings live in \`default.nix\`.
 
+### Discord Rich Presence (cord.nvim)
+
+Cord publishes Neovim activity to Discord with Catppuccin filetype icons.
+It is installed in the full profile only.
+
+| Keys / command | Action |
+| --- | --- |
+| `<leader>ud` | Toggle Discord Rich Presence. |
+| `<leader>uD` | Inspect Discord connection status. |
+| `:Cord enable` | Enable Rich Presence. |
+| `:Cord disable` | Disable Rich Presence. |
+| `:Cord presence suppress` | Suppress presence for the current session. |
+
+Discord must be running locally with activity sharing enabled.
+Presence may expose filenames and workspace names.
+Use `:checkhealth cord` to troubleshoot connection issues.
+
 ### Hermes Agent (Agentic.nvim / ACP)
 
 **Open Hermes chat:** in Normal mode, press `<leader>ht` (**Space**, then **h**,
@@ -285,6 +302,7 @@ Every plugin below is declared in [`default.nix`](../default.nix). Plugin setup 
 | Plugin | Primary role | How this config uses it |
 | --- | --- | --- |
 | **catppuccin-nvim** | Colorscheme | Catppuccin **Macchiato**. |
+| **cord.nvim** | Discord Rich Presence | Catppuccin filetype icons and presence toggle. Full profile only. |
 | **blink.cmp** | Completion | LSP/path/snippet/buffer completions; Enter-to-accept. |
 | **lazydev.nvim** | Lua development | Lua library awareness as a high-priority Blink source. |
 | **nvim-lspconfig** | Language-server configurations | Native `vim.lsp.config`/`vim.lsp.enable`; see LSP section. |
@@ -381,6 +399,7 @@ Set `dotfiles.neovim.minimal = true` in the importing Home Manager/NixOS configu
 | Python and Ruby Neovim providers | Enabled | Disabled |
 | Snacks, Blink, Mini, Git, Trouble, Flash, Conform, etc. | Included | Included |
 | Hermes Agentic integration | Enabled by default | Disabled by default; explicitly opt in |
+| Discord Rich Presence | Included | Omitted |
 | OpenCode integration | Conditional on `programs.opencode.enable` | Same condition |
 
 The minimal profile is useful for small/headless machines where keeping only basic language tooling is preferable. Note that `programs.opencode.enable` is **independent** of the minimal switch.
